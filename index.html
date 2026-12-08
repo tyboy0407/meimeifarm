@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>綿頭農場</title>
+<meta name="description" content="培育各式各樣的綿頭！調整環境、餵養分、換場景、摸摸牠，收集全部品種。">
+<meta name="theme-color" content="#ffe4ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="綿頭農場">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="pill coins" aria-label="綿幣"><i class="coin"></i><b id="coins">0</b></div>
+    <h1>綿頭農場</h1>
+    <button class="pill btn" id="btn-dex" type="button">📖 <span id="dex-count">0/0</span></button>
+    <button class="pill btn icon" id="btn-menu" type="button" aria-label="選單">⚙️</button>
+  </header>
+
+  <main id="scene">
+    <div id="scene-bg"></div>
+    <div id="fx"></div>
+    <div id="bed"></div>
+    <div id="fx-top"></div>
+    <div id="chips"></div>
+    <div id="floaters"></div>
+  </main>
+
+  <nav id="tabs" role="tablist">
+    <button type="button" data-tab="env"><span>🌡️</span>環境</button>
+    <button type="button" data-tab="fert"><span>🧴</span>養分</button>
+    <button type="button" data-tab="care"><span>🤚</span>照顧</button>
+    <button type="button" data-tab="scene"><span>🏠</span>場景</button>
+    <button type="button" data-tab="up"><span>🌱</span>升級</button>
+  </nav>
+  <section id="panel"></section>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
