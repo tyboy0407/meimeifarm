@@ -69,54 +69,55 @@ function faceSVG(kind, ink, a) {
   const up = x => 'M' + (x - 3.8) + ' 1.2 Q' + x + ' -4.8 ' + (x + 3.8) + ' 1.2 ';
   const down = x => 'M' + (x - 3.8) + ' -1.2 Q' + x + ' 3.6 ' + (x + 3.8) + ' -1.2 ';
   const squint = 'M-12.5 -3.4 L-6 0 L-12.5 3.4 M12.5 -3.4 L6 0 L12.5 3.4';
-  const smirk = 'M-5.5 6 Q1 10.8 7 4.4 l1.8 -1.4';
-  const tongue = 'M1.2 8.7 q0.2 4.6 2.8 3.6 q1.8 -0.9 1.2 -4.8';
-  const grin = 'M-6.5 4.6 Q0 13.6 6.5 4.6Z M-4.9 7.2 H4.9';
+  // 小貓嘴「ω」是所有表情的基本嘴型
+  const cat = 'M-5 5.2 Q-2.5 9.6 0 5.2 Q2.5 9.6 5 5.2';
+  const tongue = 'M-1.7 7.8 q-0.1 4.4 1.7 4.4 q1.8 0 1.7 -4.4';
+  const catOpen = P(cat) + P('M-2.3 7.7 Q0 12.6 2.3 7.7', 1.8, RED);
   const brow = 'M-13.5 -7.4 L-6 -9.4';
   const hatch = 'M-18 4.5 l-2 4 M-14.6 4.5 l-2 4 M14.6 4.5 l-2 4 M18 4.5 l-2 4';
   const aster = x => 'M' + x + ' -5 V5 M' + (x - 5) + ' 0 h10 ';
   const heart = x => 'M' + x + ' 4 C' + (x - 7) + ' -1 ' + (x - 3.6) + ' -6.4 ' + x + ' -2.4 C' + (x + 3.6) + ' -6.4 ' + (x + 7) + ' -1 ' + x + ' 4Z ';
 
   switch (kind) {
-    case 'happy': return P(up(-9) + up(9)) + P(grin);
+    case 'happy': return P(up(-9) + up(9)) + catOpen;
     case 'laugh':
-      return P(squint) + P('M-7 4.2 Q0 16 7 4.2Z') + P('M-2.8 11.4 q2.8 -2.8 5.6 0', 1.5, RED);
+      return P(squint) + P('M-7 4.6 Q-3.5 8.8 0 4.6 Q3.5 8.8 7 4.6 Q7.4 14.6 0 14.6 Q-7.4 14.6 -7 4.6Z') + P('M-2.8 12 q2.8 -2.8 5.6 0', 1.5, RED);
     case 'sleepy':
-      return P(down(-9) + down(9)) + P('M-1.8 7.4 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0') + P('M3.4 9.8 v3', 1.4);
-    case 'baby': return P('M-8 -1.6 V1.8 M8 -1.6 V1.8') + P('M-3 5.6 Q0.5 8.4 3.6 4.8');
+      return P(down(-9) + down(9)) + P(cat) + P('M3.6 8.6 v3.4', 1.4);
+    case 'baby': return P('M-8 -1.6 V1.8 M8 -1.6 V1.8') + P('M-3.8 5 Q-1.9 8.2 0 5 Q1.9 8.2 3.8 5');
     case 'shy':
-      return P('M-10.5 0 h5.6 M6.5 0 h5.6') + P(hatch, 1.4, '#f0668a') + P('M-4 7 q2 -2.4 4 0 t4 0');
+      return P('M-10.5 0 h5.6 M6.5 0 h5.6') + P(hatch, 1.4, '#f0668a') + P(cat);
     case 'drunk':
       return P('M-12 -3 l6 6 M-6 -3 l-6 6') + P('M5.6 0 a3.4 3.4 0 1 1 3.4 3.4 a1.8 1.8 0 1 1 -1.8 -1.8') +
         P(hatch, 1.4, '#f0668a') + P('M-6 7.6 q3 3.4 6 0 t6 0');
     case 'cool':
-      return P('M-15.5 -1 H15.5', 6.4, a.glass || '#3d3545') + P('M-12 -2.2 h4 M4 -2.2 h4', 1.3, '#ffffff') + P(smirk);
+      return P('M-15.5 -1 H15.5', 6.4, a.glass || '#3d3545') + P('M-12 -2.2 h4 M4 -2.2 h4', 1.3, '#ffffff') + P(cat);
     case 'kiss':
       return P(down(-9) + down(9)) + P('M-13.4 -0.4 l-2 -2 M-4.6 -0.4 l2 -2 M13.4 -0.4 l2 -2 M4.6 -0.4 l-2 -2', 1.5) +
         P('M-1.6 4 q4.6 1 0.4 3.6 q4.2 1.2 -0.4 3.8', 2.3, RED);
     case 'glam':
       return P(up(-9)) + P('M-13.6 -0.6 l-2.4 -1.8 M-10.8 -3.2 l-1 -2.6 M-7 -3.2 l1 -2.6', 1.5) +
-        P(tick(9)) + P('M11.6 -2.8 l2.6 -2 M9 -4.8 l0.4 -3 M6.4 -2.8 l-2.2 -2.2', 1.5) + P(smirk);
+        P(tick(9)) + P('M11.6 -2.8 l2.6 -2 M9 -4.8 l0.4 -3 M6.4 -2.8 l-2.2 -2.2', 1.5) + P(cat);
     case 'cat':
-      return P('M-9 -3.4 V3 M9 -3.4 V3', 2.8, '#ffe27a') + P('M-4.6 5.6 Q-2.3 9.4 0 5.6 Q2.3 9.4 4.6 5.6') +
+      return P('M-9 -3.4 V3 M9 -3.4 V3', 2.8, '#ffe27a') + P(cat) +
         P('M-15 4 l-7 -1.5 M-15 7 l-7 1.5 M15 4 l7 -1.5 M15 7 l7 1.5', 1.2);
     case 'cold': return P(squint) + P('M-6 8 l2.4 -2.4 l2.4 2.4 l2.4 -2.4 l2.4 2.4 l2.4 -2.4');
     case 'hot':
       return P('M-12.5 -2 L-6 0.6 M12.5 -2 L6 0.6') + P('M-3.4 6.4 a3.4 3 0 1 0 6.8 0 a3.4 3 0 1 0 -6.8 0') +
         P('M-1.6 9.2 v4 q1.6 2.2 3.2 0 V9.2', 1.6, RED);
-    case 'blank': return P(dash(-9) + dash(9)) + P('M-3.6 7.3 L3.6 6.3');
+    case 'blank': return P(dash(-9) + dash(9)) + P(cat);
     case 'old':
       return P(dash(-9) + dash(9)) + P('M3.4 0 a5.6 5.6 0 1 0 11.2 0 a5.6 5.6 0 1 0 -11.2 0', 1.5) + P('M14 3.4 Q17 10 15 17', 1.1) +
         P('M0 6.4 q-4 -3.4 -8.4 -0.4 q-2 1.6 -3.6 -0.6 M0 6.4 q4 -3.4 8.4 -0.4 q2 1.6 3.6 -0.6');
-    case 'star': return P(aster(-9) + aster(9), 1.9) + P(grin);
-    case 'hearts': return P(heart(-9) + heart(9), 1.9, RED) + P(grin);
+    case 'star': return P(aster(-9) + aster(9), 1.9) + catOpen;
+    case 'hearts': return P(heart(-9) + heart(9), 1.9, RED) + catOpen;
     case 'mask':
       return P(up(-9) + up(9)) +
         P('M-11 4 Q-18 3 -19 -2 M11 4 Q18 3 19 -2', 1.3, '#8fc9e8') +
         '<rect x="-11" y="2.5" width="22" height="13" rx="4" fill="#fff" stroke="#8fc9e8" stroke-width="1.6"/>' +
         P('M-7.5 7 L7.5 7 M-7.5 11 L7.5 11', 1.3, '#bfe3f3');
-    // 預設：挑眉、單眼眨眼、歪嘴笑加吐舌頭
-    default: return P(tick(-9)) + P(up(9)) + P(brow, 1.7) + P(smirk) + P(tongue, 1.7, RED);
+    // 預設：挑眉、單眼眨眼、小貓嘴加吐舌頭
+    default: return P(tick(-9)) + P(up(9)) + P(brow, 1.7) + P(cat) + P(tongue, 1.7, RED);
   }
 }
 
@@ -168,8 +169,8 @@ const ACC_BACK = {
     '<path d="M29.5 16 L28 3.5 L38.5 9.5Z" fill="#ff9fb5"/><path d="M70.5 16 L72 3.5 L61.5 9.5Z" fill="#ff9fb5"/>',
   straw: () => '<g transform="rotate(18 62 6)"><rect x="59" y="-17" width="6.5" height="30" rx="2" fill="#ff9fb5" stroke="' + INK + '" stroke-width="1.6"/>' +
     '<path d="M59 -10 l6.5 3 M59 -3 l6.5 3" stroke="#fff" stroke-width="1.6"/></g>',
-  cape: () => '<path d="M39 64 Q22 96 25 122 L75 122 Q78 96 61 64Z" fill="#e0445a" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<path d="M25.5 115 L74.5 115" stroke="#fffaf0" stroke-width="7"/><path d="M34 115 v0.1 M46 115 v0.1 M58 115 v0.1 M68 115 v0.1" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>',
+  cape: () => '<path d="M30 70 Q10 100 17 125 L83 125 Q90 100 70 70Z" fill="#e0445a" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M17.5 119 L82.5 119" stroke="#fffaf0" stroke-width="7"/><path d="M24 119 v0.1 M76 119 v0.1" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>',
 };
 
 /* 畫在頭前面的配件 */
@@ -207,8 +208,9 @@ const ACC_FRONT = {
   carrot: () => '<path d="M50 19.5 L65 22.5 L50 25.5Z" fill="#ff9a3d" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/>',
   scarf: () => '<path d="M59 33 l7 15 l-7.5 1 l-3.5 -14Z" fill="#e0445a" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<rect x="32" y="28" width="36" height="7.5" rx="3.7" fill="#e0445a" stroke="' + INK + '" stroke-width="1.6"/>',
-  tubecap: () => '<rect x="42" y="98" width="16" height="21" rx="3.5" fill="#6fb7e8" stroke="' + INK + '" stroke-width="2"/>' +
-    '<path d="M42 104 h16 M42 109 h16" stroke="' + INK + '" stroke-width="1" opacity="0.5"/>',
+  tubecap: () => '<path d="M38 78 L50 90 L62 78" fill="none" stroke="#6fb7e8" stroke-width="1.8"/>' +
+    '<rect x="43" y="88" width="14" height="10" rx="2.5" fill="#6fb7e8" stroke="' + INK + '" stroke-width="1.8"/>' +
+    '<path d="M46 92 h8 M46 95 h5" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>',
   cobweb: () =>
     '<g fill="none" stroke="#9d968a" stroke-width="1.1" stroke-linecap="round">' +
     '<path d="M30 18 L8 6 M30 18 L14 -4 M30 18 L30 -8 M30 18 L4 20"/>' +
@@ -270,33 +272,47 @@ function resolveArt(art) {
 
 const SVG_OPEN = '<svg class="mt-svg" viewBox="-2 -22 104 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
 
-/* 看不見的觸控範圍：只包住頭和棒子，才不會擋到後排的綿頭 */
-const HIT_HEAD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="38" rx="33" ry="37"/><rect x="38" y="62" width="24" height="68"/></g>';
-const HIT_WIDE = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="36" rx="46" ry="32"/><rect x="38" y="62" width="24" height="68"/></g>';
+/* 看不見的觸控範圍：只包住頭和身體，才不會擋到後排的綿頭 */
+const HIT_BODY = '<ellipse cx="50" cy="98" rx="26" ry="29"/>';
+const HIT_HEAD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="38" rx="33" ry="37"/>' + HIT_BODY + '</g>';
+const HIT_WIDE = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="36" rx="46" ry="32"/>' + HIT_BODY + '</g>';
 const HIT_BUD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="110" rx="26" ry="24"/></g>';
+
+/* 圓滾滾的身體：胖肚子、肥肥的短手，底下留一小截棒子插在棉花裡 */
+function bodySVG(a, arms) {
+  const dark = a.ink !== INK;
+  const belly = hexMix(a.stick, '#ffffff', dark ? 0.2 : 0.62);
+  const line = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  let s = '<rect x="46.5" y="112" width="7" height="20" rx="3.5" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>';
+  if (arms) {
+    const armD = 'M33 90 L19.5 80.5 M67 92 L80.5 99.5';   // 一手舉起來、一手垂著
+    s += line(armD, 13.6, INK) + line(armD, 9.2, a.stick);
+  }
+  s += '<ellipse cx="50" cy="96" rx="23.5" ry="25" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>' +
+    '<ellipse cx="50" cy="101" rx="14.5" ry="15" fill="' + belly + '"/>' +
+    line('M48.3 107 q1.7 1.9 3.4 0', 1.6, a.ink);
+  return s;
+}
 
 /* 依品種畫出一隻成熟的綿頭 */
 function mentouSVG(breedId) {
   const a = resolveArt(BREED_MAP[breedId].art);
   const id = ++_artUid;
-  const stickAttr = 'fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"';
   let s = SVG_OPEN + artDefs(a, id) + (a.shape === 'double' ? HIT_WIDE : HIT_HEAD);
   if (a.tilt) s += '<g transform="rotate(' + a.tilt + ' 50 128)">';
   a.acc.forEach(k => { if (ACC_BACK[k]) s += ACC_BACK[k](a, id); });
 
   if (a.shape === 'double') {
-    const branch = 'M50 104 L31 58 M50 104 L69 58';
-    s += '<rect x="46.5" y="98" width="7" height="32" rx="3.5" ' + stickAttr + '/>' +
-      '<path d="' + branch + '" fill="none" stroke="' + INK + '" stroke-width="11.4" stroke-linecap="round"/>' +
-      '<path d="' + branch + ' M50 104 V120" fill="none" stroke="' + a.stick + '" stroke-width="7" stroke-linecap="round"/>';
+    const branch = 'M50 84 L31 56 M50 84 L69 56';
+    s += '<path d="' + branch + '" fill="none" stroke="' + INK + '" stroke-width="11.4" stroke-linecap="round"/>' +
+      '<path d="' + branch + '" fill="none" stroke="' + a.stick + '" stroke-width="7" stroke-linecap="round"/>' +
+      bodySVG(a, true);
     const left = Object.assign({}, a, { shape: 'bud', face: 'happy' });
     const right = Object.assign({}, a, { shape: 'bud', face: 'blank' });
-    s += '<g transform="translate(29,34) rotate(-16) scale(0.66) translate(-50,-38)">' + headGroup(left, id) + '</g>';
-    s += '<g transform="translate(71,34) rotate(16) scale(0.66) translate(-50,-38)">' + headGroup(right, id) + '</g>';
+    s += '<g transform="translate(29,32) rotate(-16) scale(0.66) translate(-50,-38)">' + headGroup(left, id) + '</g>';
+    s += '<g transform="translate(71,32) rotate(16) scale(0.66) translate(-50,-38)">' + headGroup(right, id) + '</g>';
   } else {
-    s += '<rect x="46.5" y="58" width="7" height="72" rx="3.5" ' + stickAttr + '/>';
-    s += '<path d="M46.5 92 q-10 -1 -12 -12 M53.5 95 q10 -1 9 8" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>';
-    s += headGroup(a, id);
+    s += bodySVG(a, true) + headGroup(a, id);
   }
   a.acc.forEach(k => { if (ACC_FRONT[k]) s += ACC_FRONT[k](a, id); });
   if (a.tilt) s += '</g>';
@@ -307,9 +323,7 @@ function mentouSVG(breedId) {
 function babySVG() {
   const a = resolveArt({ face: 'baby' });
   const id = ++_artUid;
-  return SVG_OPEN + artDefs(a, id) + HIT_HEAD +
-    '<rect x="46.5" y="58" width="7" height="72" rx="3.5" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>' +
-    headGroup(a, id) + '</svg>';
+  return SVG_OPEN + artDefs(a, id) + HIT_HEAD + bodySVG(a, false) + headGroup(a, id) + '</svg>';
 }
 
 /* 剛冒出頭的芽 */

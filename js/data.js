@@ -96,7 +96,7 @@ const BREEDS = [
 
   { id: 'snowman', name: '雪人綿頭', r: 3, cond: { temp: 0, hum: 2 }, chance: 0.28,
     desc: '濕氣在低溫裡結成了雪球。紅蘿蔔鼻子是自己長的。',
-    hint: '又冷又濕的日子會下雪。', art: { shape: 'snowman', c: '#ffffff', c2: '#d3e6f6', face: 'smile', stick: '#c69a6c', acc: ['scarf', 'carrot'] } },
+    hint: '又冷又濕的日子會下雪。', art: { shape: 'snowman', c: '#ffffff', c2: '#d3e6f6', face: 'smile', stick: '#f4fbff', acc: ['scarf', 'carrot'] } },
 
   { id: 'rainbow', name: '彩虹綿頭', r: 4, cond: { hum: 2, light: 2 }, chance: 0.15,
     desc: '雨後的陽光把牠染成七個顏色。看到的人整天都會有好事。',
