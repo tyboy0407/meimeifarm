@@ -22,16 +22,18 @@ function frizzPath() {
   for (let i = 0; i < n; i++) {
     const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
     const k = i % 2 ? 0.95 : 1.14;
-    pts.push((50 + Math.cos(ang) * 27 * k).toFixed(1) + ' ' + (38 + Math.sin(ang) * 31 * k).toFixed(1));
+    const wide = 1 + 0.14 * Math.sin(ang);   // 下寬上窄的蛋形
+    pts.push((50 + Math.cos(ang) * 27.5 * wide * k).toFixed(1) + ' ' + (37.5 + Math.sin(ang) * 32.5 * k).toFixed(1));
   }
   return 'M' + pts.join(' L') + 'Z';
 }
 
 function shapeDef(shape) {
-  const bud = ['ellipse', { cx: 50, cy: 38, rx: 27, ry: 31 }];
+  // 基本頭型：鵝蛋形，上窄下寬
+  const bud = ['path', { d: 'M50 5 C67 5 78 27 78 44 C78 59 66 70 50 70 C34 70 22 59 22 44 C22 27 33 5 50 5Z' }];
   switch (shape) {
     case 'frizz':
-      return { prims: [['path', { d: frizzPath() }]], fx: 50, fy: 42, fs: 1, hl: true };
+      return { prims: [['path', { d: frizzPath() }]], fx: 50, fy: 44, fs: 1, hl: true };
     case 'popcorn':
       return { prims: [
         ['circle', { cx: 50, cy: 46, r: 23 }], ['circle', { cx: 31, cy: 38, r: 15 }],
@@ -51,103 +53,70 @@ function shapeDef(shape) {
         ['circle', { cx: 30, cy: 17, r: 10 }], ['circle', { cx: 45, cy: 7, r: 11 }],
         ['circle', { cx: 61, cy: 8, r: 10 }], ['circle', { cx: 73, cy: 20, r: 9 }],
         ['circle', { cx: 23, cy: 33, r: 7 }], ['circle', { cx: 78, cy: 35, r: 6 }],
-      ], fx: 50, fy: 44, fs: 1, hl: false };
+      ], fx: 50, fy: 46, fs: 1, hl: false };
     default:
-      return { prims: [bud], fx: 50, fy: 42, fs: 1, hl: true };
+      return { prims: [bud], fx: 50, fy: 44, fs: 1, hl: true };
   }
 }
 
-/* ---------- 表情（以臉的中心為原點） ---------- */
+/* ---------- 表情（以臉的中心為原點）：全部只用抽象的線條，帶一點調皮 ---------- */
 function faceSVG(kind, ink, a) {
-  const st = 'fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-  const dot = (x, y, r) => {
-    y = y || 0; r = r || 2.7;
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + ink + '"/>' +
-      '<circle cx="' + (x - 0.9) + '" cy="' + (y - 1) + '" r="' + (r * 0.33).toFixed(2) + '" fill="#fff"/>';
-  };
-  const blush = (op, col) => {
-    op = op == null ? 0.55 : op; col = col || '#ff9fb0';
-    return '<ellipse cx="-15.5" cy="6" rx="4.4" ry="2.7" fill="' + col + '" opacity="' + op + '"/>' +
-      '<ellipse cx="15.5" cy="6" rx="4.4" ry="2.7" fill="' + col + '" opacity="' + op + '"/>';
-  };
-  const mouthOpen = '<path d="M-4.2 5 Q0 13.5 4.2 5Z" fill="#e8817f" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>';
-  const smileMouth = '<path d="M-3.6 5.8 Q0 9.6 3.6 5.8" ' + st + '/>';
-  const arcEyesUp = '<path d="M-12.5 1 Q-9 -4.5 -5.5 1" ' + st + '/><path d="M5.5 1 Q9 -4.5 12.5 1" ' + st + '/>';
-  const arcEyesDown = '<path d="M-12.5 -1 Q-9 3 -5.5 -1" ' + st + '/><path d="M5.5 -1 Q9 3 12.5 -1" ' + st + '/>';
-  const star4 = (x) => '<path transform="translate(' + x + ',0)" d="M0 -4.6 Q0.8 -0.8 4.6 0 Q0.8 0.8 0 4.6 Q-0.8 0.8 -4.6 0 Q-0.8 -0.8 0 -4.6Z" fill="' + ink + '"/>';
-  const heart = (x) => '<path transform="translate(' + x + ',0)" d="M0 4.4 C-7 -0.6 -3.6 -6.4 0 -2.4 C3.6 -6.4 7 -0.6 0 4.4Z" fill="#e0445a"/>';
+  const P = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + (col || ink) + '" stroke-width="' + (w || 2.1) +
+    '" stroke-linecap="round" stroke-linejoin="round"/>';
+  const RED = '#e0445a';
+  const tick = x => 'M' + x + ' -3.2 V2.6 ';
+  const dash = x => 'M' + (x - 3.4) + ' 0 h6.8 ';
+  const up = x => 'M' + (x - 3.8) + ' 1.2 Q' + x + ' -4.8 ' + (x + 3.8) + ' 1.2 ';
+  const down = x => 'M' + (x - 3.8) + ' -1.2 Q' + x + ' 3.6 ' + (x + 3.8) + ' -1.2 ';
+  const squint = 'M-12.5 -3.4 L-6 0 L-12.5 3.4 M12.5 -3.4 L6 0 L12.5 3.4';
+  const smirk = 'M-5.5 6 Q1 10.8 7 4.4 l1.8 -1.4';
+  const tongue = 'M1.2 8.7 q0.2 4.6 2.8 3.6 q1.8 -0.9 1.2 -4.8';
+  const grin = 'M-6.5 4.6 Q0 13.6 6.5 4.6Z M-4.9 7.2 H4.9';
+  const brow = 'M-13.5 -7.4 L-6 -9.4';
+  const hatch = 'M-18 4.5 l-2 4 M-14.6 4.5 l-2 4 M14.6 4.5 l-2 4 M18 4.5 l-2 4';
+  const aster = x => 'M' + x + ' -5 V5 M' + (x - 5) + ' 0 h10 ';
+  const heart = x => 'M' + x + ' 4 C' + (x - 7) + ' -1 ' + (x - 3.6) + ' -6.4 ' + x + ' -2.4 C' + (x + 3.6) + ' -6.4 ' + (x + 7) + ' -1 ' + x + ' 4Z ';
 
   switch (kind) {
-    case 'happy': return blush() + arcEyesUp + mouthOpen;
+    case 'happy': return P(up(-9) + up(9)) + P(grin);
     case 'laugh':
-      return blush(0.7) +
-        '<path d="M-13 -3.5 L-6 0 L-13 3.5" ' + st + '/><path d="M13 -3.5 L6 0 L13 3.5" ' + st + '/>' +
-        '<path d="M-6 4.5 Q0 16 6 4.5Z" fill="#e8817f" stroke="' + ink + '" stroke-width="1.8" stroke-linejoin="round"/>';
+      return P(squint) + P('M-7 4.2 Q0 16 7 4.2Z') + P('M-2.8 11.4 q2.8 -2.8 5.6 0', 1.5, RED);
     case 'sleepy':
-      return blush(0.45) + arcEyesDown + '<circle cx="0" cy="7" r="1.7" fill="' + ink + '"/>';
-    case 'baby':
-      return blush(0.4) + '<circle cx="-8" cy="1" r="1.9" fill="' + ink + '"/><circle cx="8" cy="1" r="1.9" fill="' + ink + '"/>' +
-        '<path d="M-2 6 Q0 7.8 2 6" ' + st + '/>';
+      return P(down(-9) + down(9)) + P('M-1.8 7.4 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0') + P('M3.4 9.8 v3', 1.4);
+    case 'baby': return P('M-8 -1.6 V1.8 M8 -1.6 V1.8') + P('M-3 5.6 Q0.5 8.4 3.6 4.8');
     case 'shy':
-      return blush(0.9, '#ff8fa3') + dot(-7.5, 0, 2.4) + dot(10.5, 0, 2.4) +
-        '<path d="M-4 7 q2 -2.4 4 0 t4 0" ' + st + '/>';
+      return P('M-10.5 0 h5.6 M6.5 0 h5.6') + P(hatch, 1.4, '#f0668a') + P('M-4 7 q2 -2.4 4 0 t4 0');
     case 'drunk':
-      return '<ellipse cx="0" cy="4" rx="17" ry="4.6" fill="#ff7d8f" opacity="0.5"/>' +
-        '<circle cx="-9" cy="0" r="3.2" ' + st + '/><circle cx="-9" cy="0" r="0.9" fill="' + ink + '"/>' +
-        '<path d="M5.5 -1 Q9 3 12.5 -1" ' + st + '/>' +
-        '<path d="M-5 8 Q-2.5 11 0 8 Q2.5 5 5 8" ' + st + '/>';
-    case 'cool': {
-      const g = a.glass || '#3d3545';
-      return blush(0.4) +
-        '<rect x="-16" y="-5.5" width="13" height="9" rx="3.4" fill="' + g + '" stroke="' + ink + '" stroke-width="1.4"/>' +
-        '<rect x="3" y="-5.5" width="13" height="9" rx="3.4" fill="' + g + '" stroke="' + ink + '" stroke-width="1.4"/>' +
-        '<path d="M-3 -2 L3 -2" ' + st + '/>' +
-        '<path d="M-13 -3 l3.5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>' +
-        '<path d="M6 -3 l3.5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>' +
-        '<path d="M-3 8 Q2 10.5 5.5 6.5" ' + st + '/>';
-    }
+      return P('M-12 -3 l6 6 M-6 -3 l-6 6') + P('M5.6 0 a3.4 3.4 0 1 1 3.4 3.4 a1.8 1.8 0 1 1 -1.8 -1.8') +
+        P(hatch, 1.4, '#f0668a') + P('M-6 7.6 q3 3.4 6 0 t6 0');
+    case 'cool':
+      return P('M-15.5 -1 H15.5', 6.4, a.glass || '#3d3545') + P('M-12 -2.2 h4 M4 -2.2 h4', 1.3, '#ffffff') + P(smirk);
     case 'kiss':
-      return blush(0.6) + arcEyesDown +
-        '<path d="M-13.5 -0.5 l-2 -2 M-5 -0.5 l2 -2 M13.5 -0.5 l2 -2 M5 -0.5 l-2 -2" ' + st + ' stroke-width="1.5"/>' +
-        '<path d="M0 6 C-5.5 2.5 -6.5 8 -3 9.6 C-1.6 10.6 -0.6 11.8 0 12.6 C0.6 11.8 1.6 10.6 3 9.6 C6.5 8 5.5 2.5 0 6Z" fill="#e0445a"/>';
+      return P(down(-9) + down(9)) + P('M-13.4 -0.4 l-2 -2 M-4.6 -0.4 l2 -2 M13.4 -0.4 l2 -2 M4.6 -0.4 l-2 -2', 1.5) +
+        P('M-1.6 4 q4.6 1 0.4 3.6 q4.2 1.2 -0.4 3.8', 2.3, RED);
     case 'glam':
-      return blush(0.6) +
-        '<path d="M-12.5 0 Q-9 -4.5 -5.5 0" ' + st + '/>' +
-        '<path d="M-13.5 -1 l-2.4 -1.8 M-11 -3.2 l-1 -2.6 M-7 -3.2 l1 -2.6" ' + st + ' stroke-width="1.5"/>' +
-        dot(9, 0, 3.1) +
-        '<path d="M12 -2.6 l2.6 -2 M9.6 -3.6 l0.6 -3 M6.4 -2.8 l-1.6 -2.4" ' + st + ' stroke-width="1.5"/>' +
-        smileMouth;
+      return P(up(-9)) + P('M-13.6 -0.6 l-2.4 -1.8 M-10.8 -3.2 l-1 -2.6 M-7 -3.2 l1 -2.6', 1.5) +
+        P(tick(9)) + P('M11.6 -2.8 l2.6 -2 M9 -4.8 l0.4 -3 M6.4 -2.8 l-2.2 -2.2', 1.5) + P(smirk);
     case 'cat':
-      return blush(0.5) +
-        '<ellipse cx="-9" cy="0" rx="2.4" ry="3.3" fill="#ffe27a"/><ellipse cx="9" cy="0" rx="2.4" ry="3.3" fill="#ffe27a"/>' +
-        '<ellipse cx="-9" cy="0" rx="0.8" ry="2.6" fill="#3c3655"/><ellipse cx="9" cy="0" rx="0.8" ry="2.6" fill="#3c3655"/>' +
-        '<path d="M-4.4 6 Q-2.2 9.4 0 6 Q2.2 9.4 4.4 6" ' + st + '/>' +
-        '<path d="M-15 4 l-7 -1.5 M-15 7 l-7 1.5 M15 4 l7 -1.5 M15 7 l7 1.5" ' + st + ' stroke-width="1.2"/>';
-    case 'cold':
-      return blush(0.6, '#8fc7f5') +
-        '<path d="M-12.5 -2 L-6.5 0.5 L-12.5 3" ' + st + '/><path d="M12.5 -2 L6.5 0.5 L12.5 3" ' + st + '/>' +
-        '<path d="M-5.5 8 l2.2 -2.2 l2.2 2.2 l2.2 -2.2 l2.2 2.2 l2.2 -2.2" ' + st + '/>';
+      return P('M-9 -3.4 V3 M9 -3.4 V3', 2.8, '#ffe27a') + P('M-4.6 5.6 Q-2.3 9.4 0 5.6 Q2.3 9.4 4.6 5.6') +
+        P('M-15 4 l-7 -1.5 M-15 7 l-7 1.5 M15 4 l7 -1.5 M15 7 l7 1.5', 1.2);
+    case 'cold': return P(squint) + P('M-6 8 l2.4 -2.4 l2.4 2.4 l2.4 -2.4 l2.4 2.4 l2.4 -2.4');
     case 'hot':
-      return blush(0.85, '#ff7d6b') +
-        '<path d="M-12.5 -1.5 L-6 0.5" ' + st + '/><path d="M12.5 -1.5 L6 0.5" ' + st + '/>' +
-        '<ellipse cx="0" cy="8" rx="3.8" ry="3.4" fill="#b9504f" stroke="' + ink + '" stroke-width="1.6"/>' +
-        '<ellipse cx="0" cy="10.4" rx="2.4" ry="2.8" fill="#ff9aa2"/>';
-    case 'blank':
-      return blush(0.35) + '<circle cx="-9" cy="0" r="2.2" fill="' + ink + '"/><circle cx="9" cy="0" r="2.2" fill="' + ink + '"/>' +
-        '<path d="M-3 7 L3 7" ' + st + '/>';
+      return P('M-12.5 -2 L-6 0.6 M12.5 -2 L6 0.6') + P('M-3.4 6.4 a3.4 3 0 1 0 6.8 0 a3.4 3 0 1 0 -6.8 0') +
+        P('M-1.6 9.2 v4 q1.6 2.2 3.2 0 V9.2', 1.6, RED);
+    case 'blank': return P(dash(-9) + dash(9)) + P('M-3.6 7.3 L3.6 6.3');
     case 'old':
-      return blush(0.35) + '<circle cx="-9" cy="0" r="2" fill="' + ink + '"/><circle cx="9" cy="0" r="2" fill="' + ink + '"/>' +
-        '<circle cx="9" cy="0" r="5.4" fill="#fff" fill-opacity="0.35" stroke="' + ink + '" stroke-width="1.5"/>' +
-        '<path d="M14 2.5 Q17 10 15 17" ' + st + ' stroke-width="1.1"/>' +
-        '<path d="M0 5.5 C-4 2.5 -9 4 -11 8 C-7 9.5 -3 9 0 6.8 C3 9 7 9.5 11 8 C9 4 4 2.5 0 5.5Z" fill="#fffaf0" stroke="' + ink + '" stroke-width="1.5" stroke-linejoin="round"/>';
-    case 'star': return blush() + star4(-9) + star4(9) + mouthOpen;
-    case 'hearts': return blush(0.7) + heart(-9) + heart(9) + mouthOpen;
+      return P(dash(-9) + dash(9)) + P('M3.4 0 a5.6 5.6 0 1 0 11.2 0 a5.6 5.6 0 1 0 -11.2 0', 1.5) + P('M14 3.4 Q17 10 15 17', 1.1) +
+        P('M0 6.4 q-4 -3.4 -8.4 -0.4 q-2 1.6 -3.6 -0.6 M0 6.4 q4 -3.4 8.4 -0.4 q2 1.6 3.6 -0.6');
+    case 'star': return P(aster(-9) + aster(9), 1.9) + P(grin);
+    case 'hearts': return P(heart(-9) + heart(9), 1.9, RED) + P(grin);
     case 'mask':
-      return arcEyesUp +
-        '<path d="M-11 4 Q-18 3 -19 -2 M11 4 Q18 3 19 -2" ' + st + ' stroke="#8fc9e8" stroke-width="1.3"/>' +
+      return P(up(-9) + up(9)) +
+        P('M-11 4 Q-18 3 -19 -2 M11 4 Q18 3 19 -2', 1.3, '#8fc9e8') +
         '<rect x="-11" y="2.5" width="22" height="13" rx="4" fill="#fff" stroke="#8fc9e8" stroke-width="1.6"/>' +
-        '<path d="M-7.5 7 L7.5 7 M-7.5 11 L7.5 11" stroke="#bfe3f3" stroke-width="1.3" stroke-linecap="round"/>';
-    default: return blush() + dot(-9) + dot(9) + smileMouth;
+        P('M-7.5 7 L7.5 7 M-7.5 11 L7.5 11', 1.3, '#bfe3f3');
+    // 預設：挑眉、單眼眨眼、歪嘴笑加吐舌頭
+    default: return P(tick(-9)) + P(up(9)) + P(brow, 1.7) + P(smirk) + P(tongue, 1.7, RED);
   }
 }
 
@@ -279,7 +248,7 @@ function headGroup(a, id) {
       '<circle cx="95" cy="24" r="2.6" fill="#fff" fill-opacity="0.6" stroke="#9fd3ee" stroke-width="1.2"/>' +
       '<path d="M40 3 q3 -3 7 -1 M27 13 q2 -3 5 -2" fill="none" stroke="#bfe3f3" stroke-width="1.6" stroke-linecap="round"/>';
   }
-  if (def.hl) s += '<ellipse cx="38" cy="20" rx="7.5" ry="4.6" transform="rotate(-28 38 20)" fill="#fff" opacity="0.75"/>';
+  if (def.hl) s += '<ellipse cx="40" cy="19" rx="6.5" ry="4" transform="rotate(-32 40 19)" fill="#fff" opacity="0.75"/>';
   s += '<g transform="translate(' + def.fx + ',' + def.fy + ') scale(' + def.fs + ')">' + faceSVG(a.face, a.ink, a) + '</g>';
   return s;
 }
@@ -326,7 +295,7 @@ function mentouSVG(breedId) {
     s += '<g transform="translate(71,34) rotate(16) scale(0.66) translate(-50,-38)">' + headGroup(right, id) + '</g>';
   } else {
     s += '<rect x="46.5" y="58" width="7" height="72" rx="3.5" ' + stickAttr + '/>';
-    s += '<path d="M46.5 93 q-9 0 -12 -8 M53.5 93 q9 0 12 -8" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>';
+    s += '<path d="M46.5 92 q-10 -1 -12 -12 M53.5 95 q10 -1 9 8" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>';
     s += headGroup(a, id);
   }
   a.acc.forEach(k => { if (ACC_FRONT[k]) s += ACC_FRONT[k](a, id); });
@@ -348,8 +317,8 @@ function budSVG() {
   return SVG_OPEN + HIT_BUD +
     '<path d="M33 132 Q33 92 50 92 Q67 92 67 132Z" fill="#fffdf8" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
     '<ellipse cx="43" cy="101" rx="3.8" ry="2.5" transform="rotate(-28 43 101)" fill="#fff"/>' +
-    '<circle cx="44.5" cy="109" r="1.7" fill="' + INK + '"/><circle cx="55.5" cy="109" r="1.7" fill="' + INK + '"/>' +
-    '<ellipse cx="39" cy="113" rx="3.2" ry="2" fill="#ff9fb0" opacity="0.45"/><ellipse cx="61" cy="113" rx="3.2" ry="2" fill="#ff9fb0" opacity="0.45"/></svg>';
+    '<path d="M44.5 107 v4 M55.5 107 v4" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
 }
 
 /* ---------- 場景背景 ---------- */
