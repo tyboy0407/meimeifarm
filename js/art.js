@@ -278,19 +278,21 @@ const HIT_HEAD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" c
 const HIT_WIDE = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="36" rx="46" ry="32"/>' + HIT_BODY + '</g>';
 const HIT_BUD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="110" rx="26" ry="24"/></g>';
 
-/* 圓滾滾的身體：胖肚子、肥肥的短手，底下留一小截棒子插在棉花裡 */
+/* 圓滾滾的身體：胖肚子、肥肥的短手，底下是兩隻小短腿和小腳 */
 function bodySVG(a, arms) {
   const dark = a.ink !== INK;
   const belly = hexMix(a.stick, '#ffffff', dark ? 0.2 : 0.62);
   const line = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
-  let s = '<rect x="46.5" y="112" width="7" height="20" rx="3.5" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>';
+  const legD = 'M43 114 V122.5 M57 114 V122.5';
+  const foot = x => '<ellipse cx="' + x + '" cy="124.4" rx="6.4" ry="3.4" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>';
+  let s = line(legD, 10.6, INK) + line(legD, 6.2, a.stick) + foot(40) + foot(60);   // 腳尖微微朝外
   if (arms) {
-    const armD = 'M33 90 L19.5 80.5 M67 92 L80.5 99.5';   // 一手舉起來、一手垂著
+    const armD = 'M33 88 L19.5 78.5 M67 90 L80.5 97.5';   // 一手舉起來、一手垂著
     s += line(armD, 13.6, INK) + line(armD, 9.2, a.stick);
   }
-  s += '<ellipse cx="50" cy="96" rx="23.5" ry="25" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>' +
-    '<ellipse cx="50" cy="101" rx="14.5" ry="15" fill="' + belly + '"/>' +
-    line('M48.3 107 q1.7 1.9 3.4 0', 1.6, a.ink);
+  s += '<ellipse cx="50" cy="94" rx="23.5" ry="24" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>' +
+    '<ellipse cx="50" cy="99" rx="14.5" ry="14.5" fill="' + belly + '"/>' +
+    line('M48.3 105 q1.7 1.9 3.4 0', 1.6, a.ink);
   return s;
 }
 

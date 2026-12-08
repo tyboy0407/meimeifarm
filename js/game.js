@@ -8,7 +8,7 @@ const SLOT_POS = [
   { row: 0, x: 37.5 }, { row: 0, x: 62.5 }, { row: 1, x: 50 }, { row: 0, x: 12.5 }, { row: 0, x: 87.5 },
   { row: 1, x: 25 }, { row: 1, x: 75 }, { row: 2, x: 37.5 }, { row: 2, x: 62.5 },
 ];
-const ROW_BOTTOM = [36, 82, 128];
+const ROW_BOTTOM = [41, 87, 133];
 const ROW_SCALE = [1, 0.93, 0.86];
 const ROW_Z = [6, 4, 2];
 
