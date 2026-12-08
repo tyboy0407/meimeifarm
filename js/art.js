@@ -22,18 +22,17 @@ function frizzPath() {
   for (let i = 0; i < n; i++) {
     const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
     const k = i % 2 ? 0.95 : 1.14;
-    const wide = 1 + 0.14 * Math.sin(ang);   // 下寬上窄的蛋形
-    pts.push((50 + Math.cos(ang) * 27.5 * wide * k).toFixed(1) + ' ' + (37.5 + Math.sin(ang) * 32.5 * k).toFixed(1));
+    pts.push((50 + Math.cos(ang) * 28.5 * k).toFixed(1) + ' ' + (37.5 + Math.sin(ang) * 31 * k).toFixed(1));
   }
   return 'M' + pts.join(' L') + 'Z';
 }
 
 function shapeDef(shape) {
-  // 基本頭型：鵝蛋形，上窄下寬
-  const bud = ['path', { d: 'M50 5 C67 5 78 27 78 44 C78 59 66 70 50 70 C34 70 22 59 22 44 C22 27 33 5 50 5Z' }];
+  // 基本頭型：圓潤、底部略寬的棉花頭
+  const bud = ['path', { d: 'M50 6 C68 6 79 22 79 40 C79 57 67 69 50 69 C33 69 21 57 21 40 C21 22 32 6 50 6Z' }];
   switch (shape) {
     case 'frizz':
-      return { prims: [['path', { d: frizzPath() }]], fx: 50, fy: 44, fs: 1, hl: true };
+      return { prims: [['path', { d: frizzPath() }]], fx: 50, fy: 46, fs: 1, hl: true };
     case 'popcorn':
       return { prims: [
         ['circle', { cx: 50, cy: 46, r: 23 }], ['circle', { cx: 31, cy: 38, r: 15 }],
@@ -45,7 +44,7 @@ function shapeDef(shape) {
         fx: 50, fy: 18, fs: 0.62, hl: false };
     case 'heart':
       return { prims: [['path', { d: 'M50 70 C16 48 14 20 32 12 C42 8 50 15 50 23 C50 15 58 8 68 12 C86 20 84 48 50 70Z' }]],
-        fx: 50, fy: 37, fs: 0.92, hl: false };
+        fx: 50, fy: 38, fs: 0.88, hl: false };
     case 'crystal':
       return { prims: [['path', { d: 'M50 4 L75 20 L79 48 L50 71 L21 48 L25 20Z' }]], fx: 50, fy: 41, fs: 0.95, hl: false };
     case 'bubbles':
@@ -53,71 +52,82 @@ function shapeDef(shape) {
         ['circle', { cx: 30, cy: 17, r: 10 }], ['circle', { cx: 45, cy: 7, r: 11 }],
         ['circle', { cx: 61, cy: 8, r: 10 }], ['circle', { cx: 73, cy: 20, r: 9 }],
         ['circle', { cx: 23, cy: 33, r: 7 }], ['circle', { cx: 78, cy: 35, r: 6 }],
-      ], fx: 50, fy: 46, fs: 1, hl: false };
+      ], fx: 50, fy: 47, fs: 1, hl: false };
     default:
-      return { prims: [bud], fx: 50, fy: 44, fs: 1, hl: true };
+      return { prims: [bud], fx: 50, fy: 46, fs: 1, hl: true };
   }
 }
 
-/* ---------- 表情（以臉的中心為原點）：全部只用抽象的線條，帶一點調皮 ---------- */
+/* ---------- 表情（以臉的中心為原點） ----------
+ * 風格：小小的圓點眼分得開開的、小貓嘴、粉紅腮紅，左右對稱、呆呆的。 */
 function faceSVG(kind, ink, a) {
-  const P = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + (col || ink) + '" stroke-width="' + (w || 2.1) +
+  const P = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + (col || ink) + '" stroke-width="' + (w || 2) +
     '" stroke-linecap="round" stroke-linejoin="round"/>';
-  const RED = '#e0445a';
-  const tick = x => 'M' + x + ' -3.2 V2.6 ';
-  const dash = x => 'M' + (x - 3.4) + ' 0 h6.8 ';
-  const up = x => 'M' + (x - 3.8) + ' 1.2 Q' + x + ' -4.8 ' + (x + 3.8) + ' 1.2 ';
-  const down = x => 'M' + (x - 3.8) + ' -1.2 Q' + x + ' 3.6 ' + (x + 3.8) + ' -1.2 ';
-  const squint = 'M-12.5 -3.4 L-6 0 L-12.5 3.4 M12.5 -3.4 L6 0 L12.5 3.4';
-  // 小貓嘴「ω」是所有表情的基本嘴型
-  const cat = 'M-5 5.2 Q-2.5 9.6 0 5.2 Q2.5 9.6 5 5.2';
-  const tongue = 'M-1.7 7.8 q-0.1 4.4 1.7 4.4 q1.8 0 1.7 -4.4';
-  const catOpen = P(cat) + P('M-2.3 7.7 Q0 12.6 2.3 7.7', 1.8, RED);
-  const brow = 'M-13.5 -7.4 L-6 -9.4';
-  const hatch = 'M-18 4.5 l-2 4 M-14.6 4.5 l-2 4 M14.6 4.5 l-2 4 M18 4.5 l-2 4';
-  const aster = x => 'M' + x + ' -5 V5 M' + (x - 5) + ' 0 h10 ';
-  const heart = x => 'M' + x + ' 4 C' + (x - 7) + ' -1 ' + (x - 3.6) + ' -6.4 ' + x + ' -2.4 C' + (x + 3.6) + ' -6.4 ' + (x + 7) + ' -1 ' + x + ' 4Z ';
+  const EX = 11.5;
+  const dot = (x, r) => '<circle cx="' + x + '" cy="0" r="' + (r || 2.4) + '" fill="' + ink + '"/>';
+  const dots = dot(-EX) + dot(EX);
+  const blush = (op, col, rx, ry) => {
+    op = op == null ? 0.5 : op; col = col || '#ff9fb0'; rx = rx || 4.6; ry = ry || 2.9;
+    return '<ellipse cx="-18.5" cy="5.4" rx="' + rx + '" ry="' + ry + '" fill="' + col + '" opacity="' + op + '"/>' +
+      '<ellipse cx="18.5" cy="5.4" rx="' + rx + '" ry="' + ry + '" fill="' + col + '" opacity="' + op + '"/>';
+  };
+  const up = x => 'M' + (x - 3.6) + ' 1.4 Q' + x + ' -4 ' + (x + 3.6) + ' 1.4 ';
+  const down = x => 'M' + (x - 3.6) + ' -1 Q' + x + ' 3.4 ' + (x + 3.6) + ' -1 ';
+  const squint = 'M-15 -3.2 L-8.5 0 L-15 3.2 M15 -3.2 L8.5 0 L15 3.2';
+  // 小貓嘴「ω」
+  const cat = 'M-4.2 3 Q-2.1 6.8 0 3 Q2.1 6.8 4.2 3';
+  const mouth = P(cat);
+  const mouthOpen = '<path d="M-2.4 4.8 Q0 10.6 2.4 4.8Z" fill="#f28b97" stroke="' + ink + '" stroke-width="1.6" stroke-linejoin="round"/>' + P(cat);
+  const star4 = x => '<path transform="translate(' + x + ',0)" d="M0 -4.6 Q0.8 -0.8 4.6 0 Q0.8 0.8 0 4.6 Q-0.8 0.8 -4.6 0 Q-0.8 -0.8 0 -4.6Z" fill="' + ink + '"/>';
+  const heart = x => '<path transform="translate(' + x + ',0)" d="M0 4.4 C-7 -0.6 -3.6 -6.4 0 -2.4 C3.6 -6.4 7 -0.6 0 4.4Z" fill="#e0445a"/>';
 
   switch (kind) {
-    case 'happy': return P(up(-9) + up(9)) + catOpen;
-    case 'laugh':
-      return P(squint) + P('M-7 4.6 Q-3.5 8.8 0 4.6 Q3.5 8.8 7 4.6 Q7.4 14.6 0 14.6 Q-7.4 14.6 -7 4.6Z') + P('M-2.8 12 q2.8 -2.8 5.6 0', 1.5, RED);
-    case 'sleepy':
-      return P(down(-9) + down(9)) + P(cat) + P('M3.6 8.6 v3.4', 1.4);
-    case 'baby': return P('M-8 -1.6 V1.8 M8 -1.6 V1.8') + P('M-3.8 5 Q-1.9 8.2 0 5 Q1.9 8.2 3.8 5');
-    case 'shy':
-      return P('M-10.5 0 h5.6 M6.5 0 h5.6') + P(hatch, 1.4, '#f0668a') + P(cat);
+    case 'happy': return blush() + P(up(-EX) + up(EX)) + mouthOpen;
+    case 'laugh': return blush(0.7) + P(squint) + mouthOpen;
+    case 'sleepy': return blush(0.45) + P(down(-EX) + down(EX)) + mouth;
+    case 'baby': return blush(0.4) + dot(-9.5, 2) + dot(9.5, 2) + mouth;
+    case 'shy': return blush(0.95, '#ff8fa3', 6.2, 3.9) + dots + mouth;
     case 'drunk':
-      return P('M-12 -3 l6 6 M-6 -3 l-6 6') + P('M5.6 0 a3.4 3.4 0 1 1 3.4 3.4 a1.8 1.8 0 1 1 -1.8 -1.8') +
-        P(hatch, 1.4, '#f0668a') + P('M-6 7.6 q3 3.4 6 0 t6 0');
-    case 'cool':
-      return P('M-15.5 -1 H15.5', 6.4, a.glass || '#3d3545') + P('M-12 -2.2 h4 M4 -2.2 h4', 1.3, '#ffffff') + P(cat);
+      return '<ellipse cx="0" cy="4.6" rx="20" ry="4.8" fill="#ff7d8f" opacity="0.45"/>' +
+        P(down(-EX) + down(EX)) + P('M-5 5.6 q2.5 3 5 0 t5 0');
+    case 'cool': {
+      const g = a.glass || '#3d3545';
+      return blush(0.4) +
+        '<rect x="-18" y="-5.4" width="13.4" height="9" rx="3.6" fill="' + g + '" stroke="' + ink + '" stroke-width="1.4"/>' +
+        '<rect x="4.6" y="-5.4" width="13.4" height="9" rx="3.6" fill="' + g + '" stroke="' + ink + '" stroke-width="1.4"/>' +
+        P('M-4.6 -2.4 L4.6 -2.4', 1.6) + P('M-15 -2.8 h3.6 M7.6 -2.8 h3.6', 1.3, '#ffffff') +
+        '<g transform="translate(0,2.6)">' + mouth + '</g>';
+    }
     case 'kiss':
-      return P(down(-9) + down(9)) + P('M-13.4 -0.4 l-2 -2 M-4.6 -0.4 l2 -2 M13.4 -0.4 l2 -2 M4.6 -0.4 l-2 -2', 1.5) +
-        P('M-1.6 4 q4.6 1 0.4 3.6 q4.2 1.2 -0.4 3.8', 2.3, RED);
+      return blush(0.6) + P(down(-EX) + down(EX)) +
+        P('M-15.6 -0.4 l-2 -2 M-7.4 -0.4 l2 -2 M15.6 -0.4 l2 -2 M7.4 -0.4 l-2 -2', 1.4) +
+        '<path d="M0 4 C-5 1 -6 6 -2.8 7.4 C-1.5 8.3 -0.6 9.4 0 10.2 C0.6 9.4 1.5 8.3 2.8 7.4 C6 6 5 1 0 4Z" fill="#e0445a"/>';
     case 'glam':
-      return P(up(-9)) + P('M-13.6 -0.6 l-2.4 -1.8 M-10.8 -3.2 l-1 -2.6 M-7 -3.2 l1 -2.6', 1.5) +
-        P(tick(9)) + P('M11.6 -2.8 l2.6 -2 M9 -4.8 l0.4 -3 M6.4 -2.8 l-2.2 -2.2', 1.5) + P(cat);
+      return blush(0.6) + dot(-EX, 2.7) + dot(EX, 2.7) +
+        P('M-14.6 -2 l-2.6 -1.8 M-12.6 -3.6 l-1.4 -2.6 M14.6 -2 l2.6 -1.8 M12.6 -3.6 l1.4 -2.6', 1.4) + mouth;
     case 'cat':
-      return P('M-9 -3.4 V3 M9 -3.4 V3', 2.8, '#ffe27a') + P(cat) +
-        P('M-15 4 l-7 -1.5 M-15 7 l-7 1.5 M15 4 l7 -1.5 M15 7 l7 1.5', 1.2);
-    case 'cold': return P(squint) + P('M-6 8 l2.4 -2.4 l2.4 2.4 l2.4 -2.4 l2.4 2.4 l2.4 -2.4');
+      return blush(0.5) +
+        '<ellipse cx="-11.5" cy="0" rx="2.6" ry="3.4" fill="#ffe27a"/><ellipse cx="11.5" cy="0" rx="2.6" ry="3.4" fill="#ffe27a"/>' +
+        '<ellipse cx="-11.5" cy="0" rx="0.8" ry="2.7" fill="#3c3655"/><ellipse cx="11.5" cy="0" rx="0.8" ry="2.7" fill="#3c3655"/>' +
+        mouth + P('M-19.5 2.6 l-6.5 -1.4 M-19.5 5.6 l-6.5 1.4 M19.5 2.6 l6.5 -1.4 M19.5 5.6 l6.5 1.4', 1.2);
+    case 'cold':
+      return blush(0.6, '#8fc7f5') + P(squint) + P('M-5.5 6.4 l2.2 -2.2 l2.2 2.2 l2.2 -2.2 l2.2 2.2 l2.2 -2.2');
     case 'hot':
-      return P('M-12.5 -2 L-6 0.6 M12.5 -2 L6 0.6') + P('M-3.4 6.4 a3.4 3 0 1 0 6.8 0 a3.4 3 0 1 0 -6.8 0') +
-        P('M-1.6 9.2 v4 q1.6 2.2 3.2 0 V9.2', 1.6, RED);
-    case 'blank': return P(dash(-9) + dash(9)) + P(cat);
+      return blush(0.85, '#ff7d6b', 5.4, 3.4) + P('M-15 -1.6 L-8.5 0.6 M15 -1.6 L8.5 0.6') + mouthOpen;
+    case 'blank': return dot(-EX, 2.1) + dot(EX, 2.1) + mouth;
     case 'old':
-      return P(dash(-9) + dash(9)) + P('M3.4 0 a5.6 5.6 0 1 0 11.2 0 a5.6 5.6 0 1 0 -11.2 0', 1.5) + P('M14 3.4 Q17 10 15 17', 1.1) +
-        P('M0 6.4 q-4 -3.4 -8.4 -0.4 q-2 1.6 -3.6 -0.6 M0 6.4 q4 -3.4 8.4 -0.4 q2 1.6 3.6 -0.6');
-    case 'star': return P(aster(-9) + aster(9), 1.9) + catOpen;
-    case 'hearts': return P(heart(-9) + heart(9), 1.9, RED) + catOpen;
+      return blush(0.35) + dot(-EX, 2) + dot(EX, 2) +
+        '<circle cx="11.5" cy="0" r="5.6" fill="#fff" fill-opacity="0.35" stroke="' + ink + '" stroke-width="1.5"/>' +
+        P('M16.6 2.6 Q19.6 9 17.6 15', 1.1) +
+        '<path d="M0 4.4 C-4 1.4 -9 3 -11 7 C-7 8.5 -3 8 0 5.8 C3 8 7 8.5 11 7 C9 3 4 1.4 0 4.4Z" fill="#fffaf0" stroke="' + ink + '" stroke-width="1.5" stroke-linejoin="round"/>';
+    case 'star': return blush() + star4(-EX) + star4(EX) + mouthOpen;
+    case 'hearts': return blush(0.7) + heart(-EX) + heart(EX) + mouthOpen;
     case 'mask':
-      return P(up(-9) + up(9)) +
-        P('M-11 4 Q-18 3 -19 -2 M11 4 Q18 3 19 -2', 1.3, '#8fc9e8') +
-        '<rect x="-11" y="2.5" width="22" height="13" rx="4" fill="#fff" stroke="#8fc9e8" stroke-width="1.6"/>' +
-        P('M-7.5 7 L7.5 7 M-7.5 11 L7.5 11', 1.3, '#bfe3f3');
-    // 預設：挑眉、單眼眨眼、小貓嘴加吐舌頭
-    default: return P(tick(-9)) + P(up(9)) + P(brow, 1.7) + P(cat) + P(tongue, 1.7, RED);
+      return P(up(-EX) + up(EX)) +
+        P('M-11 3.4 Q-19 2.4 -20 -2.6 M11 3.4 Q19 2.4 20 -2.6', 1.3, '#8fc9e8') +
+        '<rect x="-11" y="2" width="22" height="12.4" rx="4" fill="#fff" stroke="#8fc9e8" stroke-width="1.6"/>' +
+        P('M-7.5 6.4 L7.5 6.4 M-7.5 10.2 L7.5 10.2', 1.3, '#bfe3f3');
+    default: return blush() + dots + mouth;
   }
 }
 
@@ -169,8 +179,8 @@ const ACC_BACK = {
     '<path d="M29.5 16 L28 3.5 L38.5 9.5Z" fill="#ff9fb5"/><path d="M70.5 16 L72 3.5 L61.5 9.5Z" fill="#ff9fb5"/>',
   straw: () => '<g transform="rotate(18 62 6)"><rect x="59" y="-17" width="6.5" height="30" rx="2" fill="#ff9fb5" stroke="' + INK + '" stroke-width="1.6"/>' +
     '<path d="M59 -10 l6.5 3 M59 -3 l6.5 3" stroke="#fff" stroke-width="1.6"/></g>',
-  cape: () => '<path d="M30 70 Q10 100 17 125 L83 125 Q90 100 70 70Z" fill="#e0445a" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
-    '<path d="M17.5 119 L82.5 119" stroke="#fffaf0" stroke-width="7"/><path d="M24 119 v0.1 M76 119 v0.1" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>',
+  cape: () => '<path d="M25 62 Q9 84 14 103 L86 103 Q91 84 75 62Z" fill="#e0445a" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M14.6 98 L85.4 98" stroke="#fffaf0" stroke-width="6.4"/><path d="M19 98 v0.1 M81 98 v0.1" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/>',
 };
 
 /* 畫在頭前面的配件 */
@@ -208,9 +218,8 @@ const ACC_FRONT = {
   carrot: () => '<path d="M50 19.5 L65 22.5 L50 25.5Z" fill="#ff9a3d" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"/>',
   scarf: () => '<path d="M59 33 l7 15 l-7.5 1 l-3.5 -14Z" fill="#e0445a" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<rect x="32" y="28" width="36" height="7.5" rx="3.7" fill="#e0445a" stroke="' + INK + '" stroke-width="1.6"/>',
-  tubecap: () => '<path d="M38 78 L50 90 L62 78" fill="none" stroke="#6fb7e8" stroke-width="1.8"/>' +
-    '<rect x="43" y="88" width="14" height="10" rx="2.5" fill="#6fb7e8" stroke="' + INK + '" stroke-width="1.8"/>' +
-    '<path d="M46 92 h8 M46 95 h5" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>',
+  tubecap: () => '<rect x="43" y="77" width="14" height="10" rx="2.5" fill="#6fb7e8" stroke="' + INK + '" stroke-width="1.8"/>' +
+    '<path d="M46 81 h8 M46 84 h5" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>',
   cobweb: () =>
     '<g fill="none" stroke="#9d968a" stroke-width="1.1" stroke-linecap="round">' +
     '<path d="M30 18 L8 6 M30 18 L14 -4 M30 18 L30 -8 M30 18 L4 20"/>' +
@@ -234,8 +243,6 @@ function headGroup(a, id) {
   if (a.shape === 'spiky') {
     s += '<path d="M29 24 L24 -4 L39 9 L43 -14 L51 5 L60 -14 L62 9 L77 -3 L71 24Z" fill="#ff6f9c" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>';
   }
-  // 外框：先畫一層粗的描邊，再蓋上填色，讓多個圓組成的頭也只有一條外輪廓
-  s += prims.map(p => E(p[0], Object.assign({}, p[1], { fill: INK, stroke: INK, 'stroke-width': 4.4, 'stroke-linejoin': 'round' }))).join('');
   s += prims.map(p => E(p[0], Object.assign({}, p[1], { fill: 'url(#g' + id + ')' }))).join('');
   if (a.pat && a.pat.length) {
     s += '<g clip-path="url(#c' + id + ')">' + a.pat.map(patternSVG).join('') + '</g>';
@@ -250,7 +257,7 @@ function headGroup(a, id) {
       '<circle cx="95" cy="24" r="2.6" fill="#fff" fill-opacity="0.6" stroke="#9fd3ee" stroke-width="1.2"/>' +
       '<path d="M40 3 q3 -3 7 -1 M27 13 q2 -3 5 -2" fill="none" stroke="#bfe3f3" stroke-width="1.6" stroke-linecap="round"/>';
   }
-  if (def.hl) s += '<ellipse cx="40" cy="19" rx="6.5" ry="4" transform="rotate(-32 40 19)" fill="#fff" opacity="0.75"/>';
+  if (def.hl) s += '<ellipse cx="37" cy="20" rx="7" ry="4.2" transform="rotate(-32 37 20)" fill="#fff" opacity="0.75"/>';
   s += '<g transform="translate(' + def.fx + ',' + def.fy + ') scale(' + def.fs + ')">' + faceSVG(a.face, a.ink, a) + '</g>';
   return s;
 }
@@ -270,70 +277,75 @@ function resolveArt(art) {
   return a;
 }
 
-const SVG_OPEN = '<svg class="mt-svg" viewBox="-2 -22 104 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+const SVG_OPEN = '<svg class="mt-svg" viewBox="-2 -22 104 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
 
 /* 看不見的觸控範圍：只包住頭和身體，才不會擋到後排的綿頭 */
-const HIT_BODY = '<ellipse cx="50" cy="98" rx="26" ry="29"/>';
+const HIT_BODY = '<ellipse cx="50" cy="81" rx="29" ry="23"/>';
 const HIT_HEAD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="38" rx="33" ry="37"/>' + HIT_BODY + '</g>';
-const HIT_WIDE = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="36" rx="46" ry="32"/>' + HIT_BODY + '</g>';
-const HIT_BUD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="110" rx="26" ry="24"/></g>';
+const HIT_WIDE = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="40" rx="44" ry="32"/>' + HIT_BODY + '</g>';
+const HIT_BUD = '<g class="hit" fill="#fff" fill-opacity="0"><ellipse cx="50" cy="88" rx="26" ry="24"/></g>';
 
-/* 圓滾滾的身體：胖肚子、肥肥的短手，底下是兩隻小短腿和小腳 */
-function bodySVG(a, arms) {
-  const dark = a.ink !== INK;
-  const belly = hexMix(a.stick, '#ffffff', dark ? 0.2 : 0.62);
-  const line = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
-  const legD = 'M43 114 V122.5 M57 114 V122.5';
-  const foot = x => '<ellipse cx="' + x + '" cy="124.4" rx="6.4" ry="3.4" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>';
-  let s = line(legD, 10.6, INK) + line(legD, 6.2, a.stick) + foot(40) + foot(60);   // 腳尖微微朝外
+/*
+ * 一體成形的身體：頭往下直接連到短短的小身體，手和腳只是小小的凸起。
+ * 先把所有部位用粗線描一圈，再蓋上填色，整隻就只會有一條外輪廓。
+ */
+function bodyPrims(arms) {
+  const parts = [
+    ['ellipse', { cx: 39.5, cy: 99.6, rx: 7.2, ry: 4 }],
+    ['ellipse', { cx: 60.5, cy: 99.6, rx: 7.2, ry: 4 }],
+  ];
   if (arms) {
-    const armD = 'M33 88 L19.5 78.5 M67 90 L80.5 97.5';   // 一手舉起來、一手垂著
-    s += line(armD, 13.6, INK) + line(armD, 9.2, a.stick);
+    parts.push(['ellipse', { cx: 24.6, cy: 80, rx: 5, ry: 6.4, transform: 'rotate(22 24.6 80)' }]);
+    parts.push(['ellipse', { cx: 75.4, cy: 80, rx: 5, ry: 6.4, transform: 'rotate(-22 75.4 80)' }]);
   }
-  s += '<ellipse cx="50" cy="94" rx="23.5" ry="24" fill="' + a.stick + '" stroke="' + INK + '" stroke-width="2.2"/>' +
-    '<ellipse cx="50" cy="99" rx="14.5" ry="14.5" fill="' + belly + '"/>' +
-    line('M48.3 105 q1.7 1.9 3.4 0', 1.6, a.ink);
-  return s;
+  parts.push(['path', { d: 'M26 70 C26 61 36 57 50 57 C64 57 74 61 74 70 L74 86 C74 96 64 100 50 100 C36 100 26 96 26 86Z' }]);
+  return parts;
 }
+const inkOutline = prims => prims.map(p => E(p[0], Object.assign({}, p[1],
+  { fill: INK, stroke: INK, 'stroke-width': 4.4, 'stroke-linejoin': 'round' }))).join('');
+const flatFill = (prims, color) => prims.map(p => E(p[0], Object.assign({}, p[1], { fill: color }))).join('');
+const headPrims = a => shapeDef(a.shape).prims;
 
 /* 依品種畫出一隻成熟的綿頭 */
 function mentouSVG(breedId) {
   const a = resolveArt(BREED_MAP[breedId].art);
   const id = ++_artUid;
+  const body = bodyPrims(true);
   let s = SVG_OPEN + artDefs(a, id) + (a.shape === 'double' ? HIT_WIDE : HIT_HEAD);
-  if (a.tilt) s += '<g transform="rotate(' + a.tilt + ' 50 128)">';
+  if (a.tilt) s += '<g transform="rotate(' + a.tilt + ' 50 102)">';
   a.acc.forEach(k => { if (ACC_BACK[k]) s += ACC_BACK[k](a, id); });
 
   if (a.shape === 'double') {
-    const branch = 'M50 84 L31 56 M50 84 L69 56';
-    s += '<path d="' + branch + '" fill="none" stroke="' + INK + '" stroke-width="11.4" stroke-linecap="round"/>' +
-      '<path d="' + branch + '" fill="none" stroke="' + a.stick + '" stroke-width="7" stroke-linecap="round"/>' +
-      bodySVG(a, true);
     const left = Object.assign({}, a, { shape: 'bud', face: 'happy' });
     const right = Object.assign({}, a, { shape: 'bud', face: 'blank' });
-    s += '<g transform="translate(29,32) rotate(-16) scale(0.66) translate(-50,-38)">' + headGroup(left, id) + '</g>';
-    s += '<g transform="translate(71,32) rotate(16) scale(0.66) translate(-50,-38)">' + headGroup(right, id) + '</g>';
+    const tl = '<g transform="translate(31,42) rotate(-13) scale(0.64) translate(-50,-38)">';
+    const tr = '<g transform="translate(69,42) rotate(13) scale(0.64) translate(-50,-38)">';
+    s += inkOutline(body) + tl + inkOutline(headPrims(left)) + '</g>' + tr + inkOutline(headPrims(right)) + '</g>' +
+      flatFill(body, a.stick) + tl + headGroup(left, id) + '</g>' + tr + headGroup(right, id) + '</g>';
   } else {
-    s += bodySVG(a, true) + headGroup(a, id);
+    s += inkOutline(body) + inkOutline(headPrims(a)) + flatFill(body, a.stick) + headGroup(a, id);
   }
   a.acc.forEach(k => { if (ACC_FRONT[k]) s += ACC_FRONT[k](a, id); });
   if (a.tilt) s += '</g>';
   return s + '</svg>';
 }
 
-/* 還沒定型的幼綿 */
+/* 還沒定型的幼綿：一樣的團子，只是還沒長出小手 */
 function babySVG() {
   const a = resolveArt({ face: 'baby' });
   const id = ++_artUid;
-  return SVG_OPEN + artDefs(a, id) + HIT_HEAD + bodySVG(a, false) + headGroup(a, id) + '</svg>';
+  const body = bodyPrims(false);
+  return SVG_OPEN + artDefs(a, id) + HIT_HEAD + inkOutline(body) + inkOutline(headPrims(a)) +
+    flatFill(body, a.stick) + headGroup(a, id) + '</svg>';
 }
 
 /* 剛冒出頭的芽 */
 function budSVG() {
   return SVG_OPEN + HIT_BUD +
-    '<path d="M33 132 Q33 92 50 92 Q67 92 67 132Z" fill="#fffdf8" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-    '<ellipse cx="43" cy="101" rx="3.8" ry="2.5" transform="rotate(-28 43 101)" fill="#fff"/>' +
-    '<path d="M44.5 107 v4 M55.5 107 v4" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M32 110 Q32 70 50 70 Q68 70 68 110Z" fill="#fffdf8" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<ellipse cx="42.5" cy="79" rx="3.8" ry="2.5" transform="rotate(-28 42.5 79)" fill="#fff"/>' +
+    '<circle cx="43" cy="88" r="1.8" fill="' + INK + '"/><circle cx="57" cy="88" r="1.8" fill="' + INK + '"/>' +
+    '<ellipse cx="38.5" cy="92" rx="3.2" ry="2" fill="#ff9fb0" opacity="0.45"/><ellipse cx="61.5" cy="92" rx="3.2" ry="2" fill="#ff9fb0" opacity="0.45"/>' +
     '</svg>';
 }
 

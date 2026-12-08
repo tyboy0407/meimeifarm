@@ -84,7 +84,7 @@ button:disabled { cursor: default; }
 
 .slot {
   position: absolute;
-  width: calc(var(--u) * 92); height: calc(var(--u) * 133);
+  width: calc(var(--u) * 92); height: calc(var(--u) * 113);
   margin-left: calc(var(--u) * -46);
   transform: scale(var(--rs, 1)); transform-origin: 50% 100%;
   pointer-events: none;
@@ -249,7 +249,7 @@ button:disabled { cursor: default; }
   background: #fff; border: 2px solid var(--line);
   display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-.dex-card .art { width: 72%; aspect-ratio: 104 / 150; }
+.dex-card .art { width: 72%; aspect-ratio: 104 / 128; }
 .dex-card .no { position: absolute; left: 7px; top: 5px; font-size: 10px; color: var(--ink-soft); }
 .dex-card .cnt { position: absolute; right: 7px; top: 5px; font-size: 10px; color: var(--ink-soft); }
 .dex-card .nm { font-size: 12px; font-weight: 800; margin-top: 2px; }
@@ -258,7 +258,7 @@ button:disabled { cursor: default; }
 .dex-card.unk .art { filter: brightness(0); opacity: .16; }
 .dex-card.unk .nm { color: var(--ink-soft); }
 
-.reveal-art { position: relative; width: 150px; aspect-ratio: 104 / 150; margin: 6px auto 0; }
+.reveal-art { position: relative; width: 150px; aspect-ratio: 104 / 128; margin: 6px auto 0; }
 .reveal-art::before {
   content: ""; position: absolute; left: 50%; top: 42%; width: 240px; height: 240px; margin: -120px;
   background: repeating-conic-gradient(rgba(255, 233, 168, .9) 0 12deg, rgba(255, 233, 168, 0) 12deg 24deg);
